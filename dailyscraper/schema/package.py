@@ -32,6 +32,12 @@ class ScraperPackageError(ValueError):
     pass
 
 
+class PackageNotFoundError(ScraperPackageError):
+    def __init__(self, name: str, directory: Path) -> None:
+        super().__init__(f"no scraper package {name!r} in {directory}")
+        self.directory = directory
+
+
 @dataclass(frozen=True)
 class ScraperPackage:
     root: Path
@@ -54,6 +60,8 @@ class ScraperPackage:
 def load_scraper_package(root: Path, *, variables: Mapping[str, str]) -> ScraperPackage:
     root = Path(root)
     source = root / SCRAPER_FILE
+    if not root.is_dir():
+        raise PackageNotFoundError(root.name, root.parent)
     try:
         raw = json.loads(source.read_text(encoding="utf-8"))
     except FileNotFoundError as error:

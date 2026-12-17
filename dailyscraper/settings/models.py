@@ -91,6 +91,12 @@ class PlaywrightSettings(SettingsModel):
     channel: str | None = None
     slow_mo_ms: int = Field(0, ge=0)
     navigation_timeout_ms: int = Field(60_000, gt=0)
+    challenge_wait_ms: int = Field(
+        5_000,
+        ge=0,
+        description="How long a 403/429/503 page may take to reload itself after an anti-bot "
+        "check before its status counts",
+    )
     default_timeout_ms: int = Field(10_000, gt=0)
     text_timeout_ms: int = Field(1_500, gt=0)
     attribute_timeout_ms: int = Field(1_500, gt=0)

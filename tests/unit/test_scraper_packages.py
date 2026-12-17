@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from dailyscraper.schema import ScraperPackageError, load_scraper_package
+from dailyscraper.schema import PackageNotFoundError, ScraperPackageError, load_scraper_package
 
 
 def write_package(root: Path, name: str, definition: dict) -> Path:
@@ -117,8 +117,11 @@ def test_invalid_packages_are_rejected(tmp_path: Path, definition: dict, message
 
 
 def test_missing_and_malformed_files_are_reported(tmp_path: Path) -> None:
-    with pytest.raises(ScraperPackageError, match="does not exist"):
+    with pytest.raises(PackageNotFoundError, match="no scraper package 'shop'"):
         load_scraper_package(tmp_path / "shop", variables={})
+    (tmp_path / "empty").mkdir()
+    with pytest.raises(ScraperPackageError, match="does not exist"):
+        load_scraper_package(tmp_path / "empty", variables={})
 
     package = tmp_path / "broken"
     package.mkdir()

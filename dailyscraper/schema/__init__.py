@@ -8,6 +8,7 @@
 """Validated models of scraper.json, runtime and workload configuration."""
 
 from dailyscraper.schema.package import (
+    PackageNotFoundError,
     ScraperPackage,
     ScraperPackageError,
     load_scraper_package,
@@ -33,6 +34,7 @@ __all__ = [
     "Pages",
     "ScraperDefinition",
     "ScraperPackage",
+    "PackageNotFoundError",
     "ScraperPackageError",
     "load_scraper_package",
 ]

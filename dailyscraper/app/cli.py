@@ -27,7 +27,8 @@ from dailyscraper.observability.notifications.channels import (
     Sent,
     build_channels,
 )
-from dailyscraper.settings import Settings, load_settings, load_variables
+from dailyscraper.schema import PackageNotFoundError, ScraperPackageError
+from dailyscraper.settings import Settings, SettingsError, load_settings, load_variables
 from dailyscraper.settings.environment import resolve_environment_paths
 from dailyscraper.storage import RunLayout, Store, open_store
 
@@ -44,6 +45,32 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
     )
+    try:
+        return _command(args)
+    except (SettingsError, ScraperPackageError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        _explain(error)
+        return 2
+
+
+def _explain(error: Exception) -> None:
+    if isinstance(error, PackageNotFoundError):
+        known = (
+            sorted(path.parent.name for path in error.directory.glob("*/scraper.json"))
+            if error.directory.is_dir()
+            else []
+        )
+        print(f"Packages there: {', '.join(known) or 'none'}", file=sys.stderr)
+    elif (Path.cwd() / "config").is_dir():
+        return
+    print(
+        "Run dailyscraper from your project folder, the one with config/ and scrapers/ "
+        f"(now in {Path.cwd()}).",
+        file=sys.stderr,
+    )
+
+
+def _command(args: argparse.Namespace) -> int:
     if args.command == "init":
         return _init(args.path, args.framework, args.branch)
     settings = load_settings(Path.cwd())
